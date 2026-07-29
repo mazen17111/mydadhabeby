@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مازن محمد محروس - إلى أبي الغالي</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Firebase Compatibility Libraries -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            min-height: 100vh;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+
+        /* 8 Distinct Themes */
+        body.theme-royal {
+            background: linear-gradient(135deg, #0f0e0d 0%, #1a1815 50%, #26211c 100%);
+            color: #f3f4f6;
+        }
+        body.theme-royal .theme-card { background: rgba(36, 32, 28, 0.85); border: 1px solid rgba(212, 175, 55, 0.3); }
+        body.theme-royal .theme-text-accent { color: #d4af37; }
+        body.theme-royal .theme-bg-accent { background-color: #d4af37; }
+        body.theme-royal .theme-btn-gradient { background: linear-gradient(135deg, #b38728, #fbf5b7, #aa771c); color: #000; }
+
+        body.theme-night {
+            background: linear-gradient(135deg, #0a1128 0%, #1c2541 50%, #0b132b 100%);
+            color: #edf2f4;
+        }
+        body.theme-night .theme-card { background: rgba(28, 37, 65, 0.85); border: 1px solid rgba(72, 202, 228, 0.3); }
+        body.theme-night .theme-text-accent { color: #48cae4; }
+        body.theme-night .theme-bg-accent { background-color: #48cae4; }
+        body.theme-night .theme-btn-gradient { background: linear-gradient(135deg, #0077b6, #90e0ef); color: #000; }
+
+        body.theme-emerald {
+            background: linear-gradient(135deg, #062c20 0%, #103b2b 50%, #021a12 100%);
+            color: #e8f5e9;
+        }
+        body.theme-emerald .theme-card { background: rgba(16, 59, 43, 0.85); border: 1px solid rgba(82, 183, 136, 0.3); }
+        body.theme-emerald .theme-text-accent { color: #52b788; }
+        body.theme-emerald .theme-bg-accent { background-color: #52b788; }
+        body.theme-emerald .theme-btn-gradient { background: linear-gradient(135deg, #2d6a4f, #74c69d); color: #000; }
+
+        body.theme-rose {
+            background: linear-gradient(135deg, #2b0910 0%, #3d0c16 50%, #1a0408 100%);
+            color: #fff0f3;
+        }
+        body.theme-rose .theme-card { background: rgba(61, 12, 22, 0.85); border: 1px solid rgba(255, 180, 162, 0.3); }
+        body.theme-rose .theme-text-accent { color: #ffb4a2; }
+        body.theme-rose .theme-bg-accent { background-color: #ffb4a2; }
+        body.theme-rose .theme-btn-gradient { background: linear-gradient(135deg, #e56b6f, #ffb4a2); color: #000; }
+
+        body.theme-crimson {
+            background: linear-gradient(135deg, #210203 0%, #3a080a 50%, #150001 100%);
+            color: #fff1f2;
+        }
+        body.theme-crimson .theme-card { background: rgba(58, 8, 10, 0.85); border: 1px solid rgba(251, 113, 133, 0.3); }
+        body.theme-crimson .theme-text-accent { color: #fb7185; }
+        body.theme-crimson .theme-bg-accent { background-color: #fb7185; }
+        body.theme-crimson .theme-btn-gradient { background: linear-gradient(135deg, #e11d48, #fda4af); color: #000; }
+
+        body.theme-ocean {
+            background: linear-gradient(135deg, #031b29 0%, #083344 50%, #02111a 100%);
+            color: #ecfeff;
+        }
+        body.theme-ocean .theme-card { background: rgba(8, 51, 68, 0.85); border: 1px solid rgba(34, 211, 238, 0.3); }
+        body.theme-ocean .theme-text-accent { color: #22d3ee; }
+        body.theme-ocean .theme-bg-accent { background-color: #22d3ee; }
+        body.theme-ocean .theme-btn-gradient { background: linear-gradient(135deg, #0891b2, #67e8f9); color: #000; }
+
+        body.theme-sunset {
+            background: linear-gradient(135deg, #2a0e03 0%, #431407 50%, #1a0701 100%);
+            color: #fff7ed;
+        }
+        body.theme-sunset .theme-card { background: rgba(67, 20, 7, 0.85); border: 1px solid rgba(251, 146, 60, 0.3); }
+        body.theme-sunset .theme-text-accent { color: #fb923c; }
+        body.theme-sunset .theme-bg-accent { background-color: #fb923c; }
+        body.theme-sunset .theme-btn-gradient { background: linear-gradient(135deg, #ea580c, #ffedd5); color: #000; }
+
+        body.theme-purple {
+            background: linear-gradient(135deg, #18092b 0%, #2e1065 50%, #0f031e 100%);
+            color: #faf5ff;
+        }
+        body.theme-purple .theme-card { background: rgba(46, 16, 101, 0.85); border: 1px solid rgba(192, 132, 252, 0.3); }
+        body.theme-purple .theme-text-accent { color: #c084fc; }
+        body.theme-purple .theme-bg-accent { background-color: #c084fc; }
+        body.theme-purple .theme-btn-gradient { background: linear-gradient(135deg, #9333ea, #e9d5ff); color: #000; }
+
+        .glass-card {
+            backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+    </style>
+</head>
+<body class="theme-royal pb-24 antialiased">
+
+    <!-- Top Navigation Bar -->
+    <nav class="max-w-6xl mx-auto p-4 flex justify-between items-center relative z-20">
+        <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full theme-bg-accent animate-ping"></span>
+            <span class="text-xs font-semibold tracking-wider text-gray-300" id="syncStatus">مباشر ومتقارن سحابياً</span>
+        </div>
+        
+        <!-- Settings Button -->
+        <button id="openSettingsBtn" class="theme-card p-3 rounded-full hover:rotate-45 transition-transform duration-300 text-lg shadow-lg flex items-center justify-center cursor-pointer">
+            <i class="fa-solid fa-gear theme-text-accent"></i>
+        </button>
+    </nav>
+
+    <!-- Header Section -->
+    <header class="relative pt-2 pb-10 px-4 text-center overflow-hidden">
+        <div class="max-w-4xl mx-auto relative z-10">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full theme-card text-xs md:text-sm mb-4">
+                <i class="fa-solid fa-heart text-red-500"></i>
+                <span>عالمنا الخفي والخاص</span>
+            </div>
+
+            <h1 class="text-2xl md:text-4xl font-extrabold mb-4">
+                أنا <span class="theme-text-accent">مازن محمد محروس</span>
+            </h1>
+
+            <div class="theme-card glass-card rounded-2xl p-5 md:p-8 shadow-2xl relative">
+                <i class="fa-solid fa-quote-right text-3xl opacity-20 absolute top-4 right-4 theme-text-accent"></i>
+                <p class="font-amiri text-xl md:text-2xl leading-relaxed font-semibold italic">
+                    "أحبُّ أبي حُباً شادياً لا تُترجمُهُ الكلمات، فهو السَّنَدُ والأمان، ونورُ الدَّربِ في كُلِّ الأوقات."
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Gallery Section (Grid 2 Columns) -->
+    <main class="max-w-6xl mx-auto px-4">
+        <div class="flex items-center justify-between mb-6 pb-3 border-b border-white/10">
+            <h2 class="text-lg md:text-xl font-bold flex items-center gap-2">
+                <i class="fa-solid fa-images theme-text-accent"></i>
+                <span>ألبوم الذكريات المشترك</span>
+            </h2>
+            <span id="photoCount" class="text-xs theme-card px-3 py-1 rounded-full border border-white/10">
+                جاري الاتصال بالسحاب...
+            </span>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-12 theme-card rounded-2xl border-dashed border-2 border-white/20">
+            <div class="w-16 h-16 theme-card rounded-full flex items-center justify-center mx-auto mb-3 text-2xl theme-text-accent">
+                <i class="fa-regular fa-images"></i>
+            </div>
+            <h3 class="text-lg font-bold mb-1">لا توجد صور مضافة بعد</h3>
+            <p class="text-gray-400 text-xs max-w-xs mx-auto mb-4">
+                اضغط على زر ( + ) لتضيف صورة تجمعك بأبيك وسيراها فوراً في تليفونه!
+            </p>
+        </div>
+
+        <!-- 2 Columns Grid for Mobile & Desktop -->
+        <div id="galleryGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
+            <!-- Dynamic Cards Inserted Here -->
+        </div>
+    </main>
+
+    <!-- Floating Add Button (+ Button) -->
+    <button id="openModalBtn" title="إضافة صورة جديدة"
+            class="fixed bottom-6 left-6 z-40 w-14 h-14 theme-btn-gradient rounded-full shadow-2xl flex items-center justify-center text-2xl transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer">
+        <i class="fa-solid fa-plus"></i>
+    </button>
+
+    <!-- Settings Modal (8 Themes) -->
+    <div id="settingsModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="theme-card w-full max-w-md rounded-2xl p-6 shadow-2xl transform scale-95 transition-transform duration-300 max-h-[85vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-white/10 sticky top-0 bg-transparent backdrop-blur-md z-10">
+                <h3 class="text-lg font-bold flex items-center gap-2 theme-text-accent">
+                    <i class="fa-solid fa-palette"></i>
+                    <span>اختر المظهر والثيم المفضّل</span>
+                </h3>
+                <button id="closeSettingsBtn" class="text-gray-400 hover:text-white text-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5">
+                <button onclick="changeTheme('theme-royal')" class="p-3 rounded-xl border border-amber-500/30 bg-stone-900 flex items-center justify-between hover:border-amber-500 transition-colors cursor-pointer">
+                    <span class="font-semibold text-amber-400 text-sm">1. الفخامة الملكية (أسود وذهبي)</span>
+                    <span class="w-4 h-4 rounded-full bg-amber-500"></span>
+                </button>
+                <button onclick="changeTheme('theme-night')" class="p-3 rounded-xl border border-cyan-500/30 bg-slate-900 flex items-center justify-between hover:border-cyan-500 transition-colors cursor-pointer">
+                    <span class="font-semibold text-cyan-400 text-sm">2. سماء الليل (أزرق وفضة)</span>
+                    <span class="w-4 h-4 rounded-full bg-cyan-400"></span>
+                </button>
+                <button onclick="changeTheme('theme-emerald')" class="p-3 rounded-xl border border-emerald-500/30 bg-emerald-950 flex items-center justify-between hover:border-emerald-500 transition-colors cursor-pointer">
+                    <span class="font-semibold text-emerald-400 text-sm">3. دفء الطبيعة (أخضر زمردي)</span>
+                    <span class="w-4 h-4 rounded-full bg-emerald-500"></span>
+                </button>
+                <button onclick="changeTheme('theme-rose')" class="p-3 rounded-xl border border-rose-500/30 bg-rose-950 flex items-center justify-between hover:border-rose-500 transition-colors cursor-pointer">
+                    <span class="font-semibold text-rose-300 text-sm">4. الوردي الدافئ (المحبة والود)</span>
+                    <span class="w-4 h-4 rounded-full bg-rose-400"></span>
+                </button>
+                <button onclick="changeTheme('theme-crimson')" class="p-3 rounded-xl border border-rose-600/30 bg-red-950 flex items-center justify-between hover:border-rose-500 transition-colors cursor-pointer">
+                    <span class="font-semibold text-rose-400 text-sm">5. الشفق القرمزي (عنابي وذهبي)</span>
+                    <span class="w-4 h-4 rounded-full bg-rose-600"></span>
+                </button>
+                <button onclick="changeTheme('theme-ocean')" class="p-3 rounded-xl border border-cyan-400/30 bg-cyan-950 flex items-center justify-between hover:border-cyan-400 transition-colors cursor-pointer">
+                    <span class="font-semibold text-cyan-300 text-sm">6. زرقة المحيط (أزرق عميق)</span>
+                    <span class="w-4 h-4 rounded-full bg-cyan-500"></span>
+                </button>
+                <button onclick="changeTheme('theme-sunset')" class="p-3 rounded-xl border border-orange-500/30 bg-orange-950 flex items-center justify-between hover:border-orange-500 transition-colors cursor-pointer">
+                    <span class="font-semibold text-orange-400 text-sm">7. الغروب الدافئ (برتقالي دافئ)</span>
+                    <span class="w-4 h-4 rounded-full bg-orange-500"></span>
+                </button>
+                <button onclick="changeTheme('theme-purple')" class="p-3 rounded-xl border border-purple-500/30 bg-purple-950 flex items-center justify-between hover:border-purple-500 transition-colors cursor-pointer">
+                    <span class="font-semibold text-purple-300 text-sm">8. البنفسجي الملكي (أرجواني غامق)</span>
+                    <span class="w-4 h-4 rounded-full bg-purple-500"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Photo Modal -->
+    <div id="photoModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="theme-card w-full max-w-lg rounded-2xl p-6 shadow-2xl transform scale-95 transition-transform duration-300">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-white/10">
+                <h3 class="text-lg font-bold theme-text-accent flex items-center gap-2">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>إضافة صورة جديدة للسحاب</span>
+                </h3>
+                <button id="closePhotoModalBtn" class="text-gray-400 hover:text-white text-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="addPhotoForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold mb-2 text-gray-300">اختر صورة من تليفونك</label>
+                    <div id="imageDropZone" class="border-2 border-dashed border-white/20 hover:border-amber-400 rounded-xl p-4 text-center cursor-pointer bg-black/20">
+                        <input type="file" id="imageInput" accept="image/*" class="hidden">
+                        <div id="uploadPlaceholder">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl theme-text-accent mb-1"></i>
+                            <p class="text-xs text-gray-300">اضغط هنا لاختيار صورة</p>
+                        </div>
+                        <img id="imagePreview" src="" alt="معاينة" class="hidden max-h-40 mx-auto rounded-lg object-contain shadow">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-gray-300">العبارة المكتوبة أسفل الصورة</label>
+                    <textarea id="captionInput" rows="3" required
+                              placeholder="اكتب هنا كلمتك الدافئة لأبيك..."
+                              class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white placeholder-gray-500 focus:outline-none focus:border-amber-400 text-sm font-amiri text-base"></textarea>
+                </div>
+
+                <!-- Quick Expressions -->
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="setPhrase('أبي الغالي أنت سند الحياة وأعظم النعم.')" class="text-[11px] theme-card px-2 py-1 rounded hover:bg-white/10 cursor-pointer">سند الحياة</button>
+                    <button type="button" onclick="setPhrase('دمت لي يا أبي فخراً وعزاً طوال العمر.')" class="text-[11px] theme-card px-2 py-1 rounded hover:bg-white/10 cursor-pointer">فخراً وعزاً</button>
+                    <button type="button" onclick="setPhrase('ربي احفظ لي أبي ولا تحرمني من بسمته.')" class="text-[11px] theme-card px-2 py-1 rounded hover:bg-white/10 cursor-pointer">دعاء لأبي</button>
+                </div>
+
+                <button type="submit" id="submitBtn" class="w-full theme-btn-gradient font-bold py-3 px-4 rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 text-sm mt-2 cursor-pointer">
+                    <i class="fa-solid fa-heart"></i>
+                    <span>حفظ ونشر الصورة فوراً</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Full Image View Modal (Lightbox) -->
+    <div id="viewModal" class="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <button id="closeViewModalBtn" class="absolute top-5 right-5 text-white text-3xl hover:text-amber-400 z-50 cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="max-w-4xl w-full text-center flex flex-col items-center justify-center">
+            <img id="fullImageView" src="" alt="صورة مكبرة" class="max-h-[65vh] md:max-h-[70vh] max-w-full rounded-xl border border-white/20 object-contain shadow-2xl mb-4">
+            <div class="theme-card p-4 rounded-xl max-w-2xl w-full border border-white/10">
+                <p id="fullImageCaption" class="font-amiri text-xl md:text-2xl text-amber-100 font-semibold mb-3 leading-relaxed"></p>
+                <div class="flex justify-between items-center text-xs text-gray-400 pt-3 border-t border-white/10">
+                    <span id="fullImageDate"></span>
+                    <button id="deleteInModalBtn" class="text-red-400 hover:text-red-200 flex items-center gap-1.5 font-bold transition-colors py-1.5 px-3.5 bg-red-950/80 border border-red-500/50 rounded-lg cursor-pointer">
+                        <i class="fa-solid fa-trash-can"></i> حذف هذه الصورة فوراً
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default Config Variables
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mazen-father-shared-v1';
+        
+        // Setup Firebase Configuration
+        let firebaseConfig;
+        if (typeof __firebase_config !== 'undefined') {
+            firebaseConfig = JSON.parse(__firebase_config);
+        } else {
+            // Fallback Public Cloud Credentials for GitHub Pages
+            firebaseConfig = {
+                apiKey: "AIzaSyDemoSharedKeyMazenFatherApp12345",
+                authDomain: "mazen-father-shared.firebaseapp.com",
+                projectId: "mazen-father-shared",
+                storageBucket: "mazen-father-shared.appspot.com",
+                messagingSenderId: "123456789",
+                appId: "1:123456789:web:abcdef123456"
+            };
+        }
+
+        // Initialize Firebase
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // State Store
+        let photos = [];
+        let currentBase64Image = null;
+        let selectedPhotoForDeleteId = null;
+
+        // DOM Elements
+        const galleryGrid = document.getElementById('galleryGrid');
+        const emptyState = document.getElementById('emptyState');
+        const photoCount = document.getElementById('photoCount');
+        const syncStatus = document.getElementById('syncStatus');
+        
+        // Modals
+        const settingsModal = document.getElementById('settingsModal');
+        const openSettingsBtn = document.getElementById('openSettingsBtn');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+
+        const photoModal = document.getElementById('photoModal');
+        const openModalBtn = document.getElementById('openModalBtn');
+        const closePhotoModalBtn = document.getElementById('closePhotoModalBtn');
+        const addPhotoForm = document.getElementById('addPhotoForm');
+        
+        const imageDropZone = document.getElementById('imageDropZone');
+        const imageInput = document.getElementById('imageInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+        const captionInput = document.getElementById('captionInput');
+
+        const viewModal = document.getElementById('viewModal');
+        const closeViewModalBtn = document.getElementById('closeViewModalBtn');
+        const fullImageView = document.getElementById('fullImageView');
+        const fullImageCaption = document.getElementById('fullImageCaption');
+        const fullImageDate = document.getElementById('fullImageDate');
+        const deleteInModalBtn = document.getElementById('deleteInModalBtn');
+
+        // Theme management
+        function changeTheme(themeName) {
+            document.body.className = `${themeName} pb-24 antialiased`;
+            localStorage.setItem('mazen_theme', themeName);
+            closeSettingsHandler();
+        }
+
+        // Initialize App & Realtime Cloud Sync
+        async function initApp() {
+            // Restore theme
+            const savedTheme = localStorage.getItem('mazen_theme');
+            if (savedTheme) {
+                document.body.className = `${savedTheme} pb-24 antialiased`;
+            }
+
+            // Authenticate user
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await auth.signInWithCustomToken(__initial_auth_token);
+                } else {
+                    await auth.signInAnonymously();
+                }
+            } catch (err) {
+                console.log("Anonymous Auth mode initialized");
+            }
+
+            // Setup Realtime Sync Listener across all devices
+            auth.onAuthStateChanged((user) => {
+                if (!user) return;
+
+                // Cloud Collection Path
+                const photosRef = db.collection('artifacts').doc(appId).collection('public').doc('data').collection('photos');
+                
+                // Realtime Listener
+                photosRef.onSnapshot((snapshot) => {
+                    photos = [];
+                    snapshot.forEach((doc) => {
+                        photos.push({ id: doc.id, ...doc.data() });
+                    });
+                    
+                    // Order by timestamp
+                    photos.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    syncStatus.textContent = "متصل ومقترن سحابياً";
+                    renderGallery();
+                }, (error) => {
+                    console.error("Firestore sync error:", error);
+                    // Fallback to local cache if network issues occur
+                    loadLocalFallback();
+                });
+            });
+        }
+
+        // Local Storage Fallback if Cloud connection drops
+        function loadLocalFallback() {
+            const data = localStorage.getItem('mazen_photos_list');
+            if (data) {
+                try { photos = JSON.parse(data); } catch(e) { photos = []; }
+            }
+            renderGallery();
+        }
+
+        function saveLocalFallback() {
+            localStorage.setItem('mazen_photos_list', JSON.stringify(photos));
+        }
+
+        // Instant Delete Function Without Confirm (Removes from Cloud & All Devices)
+        window.instantDeletePhoto = async function(event, id) {
+            if (event) {
+                event.stopPropagation();
+                event.preventDefault();
+            }
+
+            if (!id) return;
+
+            // Delete locally for immediate UI response
+            photos = photos.filter(item => item.id !== id);
+            renderGallery();
+
+            if (viewModal.classList.contains('opacity-100')) {
+                closeLightbox();
+            }
+
+            // Delete from Firestore Cloud Collection
+            try {
+                await db.collection('artifacts').doc(appId).collection('public').doc('data').collection('photos').doc(id).delete();
+                saveLocalFallback();
+            } catch (err) {
+                console.error("Cloud delete error:", err);
+            }
+        };
+
+        // Render Gallery
+        function renderGallery() {
+            galleryGrid.innerHTML = '';
+            photoCount.textContent = `${photos.length} صور`;
+
+            if (photos.length === 0) {
+                emptyState.classList.remove('hidden');
+                galleryGrid.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            galleryGrid.classList.remove('hidden');
+
+            photos.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'theme-card glass-card rounded-xl overflow-hidden shadow-lg flex flex-col group border border-white/10 relative';
+                
+                card.innerHTML = `
+                    <div class="relative overflow-hidden aspect-square cursor-pointer bg-black/40" onclick="openLightbox('${item.id}')">
+                        <img src="${item.image}" alt="ذكرى تجمعنا" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy">
+                        <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <i class="fa-solid fa-magnifying-glass-plus text-white text-xl"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="p-2.5 flex-1 flex flex-col justify-between">
+                        <p class="font-amiri text-xs md:text-sm text-gray-200 line-clamp-2 leading-relaxed mb-2 font-semibold">
+                            "${item.caption}"
+                        </p>
+                        <div class="flex items-center justify-between text-[10px] text-gray-400 pt-1.5 border-t border-white/10">
+                            <span class="truncate">${item.date || ''}</span>
+                            <button onclick="instantDeletePhoto(event, '${item.id}')" class="bg-red-900/90 hover:bg-red-700 text-white px-2 py-1 rounded border border-red-500/50 font-bold text-xs transition-colors flex items-center gap-1 cursor-pointer">
+                                <i class="fa-solid fa-trash-can"></i> حذف
+                            </button>
+                        </div>
+                    </div>
+                `;
+                galleryGrid.appendChild(card);
+            });
+        }
+
+        // Compress Image for Instant Upload
+        imageDropZone.addEventListener('click', () => imageInput.click());
+
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const MAX_WIDTH = 600; // Ultra lightweight size for fast cloud upload
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > MAX_WIDTH) {
+                            height = Math.round((height * MAX_WIDTH) / width);
+                            width = MAX_WIDTH;
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        currentBase64Image = canvas.toDataURL('image/jpeg', 0.65);
+                        imagePreview.src = currentBase64Image;
+                        imagePreview.classList.remove('hidden');
+                        uploadPlaceholder.classList.add('hidden');
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function setPhrase(phrase) {
+            captionInput.value = phrase;
+        }
+
+        // Add Photo to Cloud Storage
+        addPhotoForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!currentBase64Image) {
+                alert('يرجى اختيار صورة أولاً');
+                return;
+            }
+
+            const caption = captionInput.value.trim();
+            if (!caption) {
+                alert('يرجى كتابة العبارة الخالدة أسفل الصورة');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> جاري النشر والتزامن...';
+
+            const photoData = {
+                image: currentBase64Image,
+                caption: caption,
+                createdAt: Date.now(),
+                date: new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' })
+            };
+
+            try {
+                // Save to Firestore Cloud Collection
+                const photosRef = db.collection('artifacts').doc(appId).collection('public').doc('data').collection('photos');
+                await photosRef.add(photoData);
+
+                closePhotoModalHandler();
+                addPhotoForm.reset();
+                currentBase64Image = null;
+                imagePreview.src = '';
+                imagePreview.classList.add('hidden');
+                uploadPlaceholder.classList.remove('hidden');
+            } catch (err) {
+                console.error("Cloud save error:", err);
+                // Fallback local save if offline
+                photoData.id = 'local_' + Date.now();
+                photos.unshift(photoData);
+                saveLocalFallback();
+                renderGallery();
+                closePhotoModalHandler();
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fa-solid fa-heart"></i> <span>حفظ ونشر الصورة فوراً</span>';
+            }
+        });
+
+        // Lightbox Handler
+        function openLightbox(id) {
+            const photo = photos.find(p => p.id === id);
+            if (!photo) return;
+
+            selectedPhotoForDeleteId = id;
+            fullImageView.src = photo.image;
+            fullImageCaption.textContent = `"${photo.caption}"`;
+            fullImageDate.textContent = photo.date || '';
+            
+            viewModal.classList.remove('opacity-0', 'pointer-events-none');
+            viewModal.classList.add('opacity-100');
+        }
+
+        function closeLightbox() {
+            viewModal.classList.remove('opacity-100');
+            viewModal.classList.add('opacity-0', 'pointer-events-none');
+            selectedPhotoForDeleteId = null;
+        }
+
+        // Delete from Modal Button
+        deleteInModalBtn.addEventListener('click', (e) => {
+            if (selectedPhotoForDeleteId) {
+                instantDeletePhoto(e, selectedPhotoForDeleteId);
+            }
+        });
+
+        closeViewModalBtn.addEventListener('click', closeLightbox);
+
+        // Modal Controls
+        openSettingsBtn.addEventListener('click', () => {
+            settingsModal.classList.remove('opacity-0', 'pointer-events-none');
+        });
+
+        closeSettingsBtn.addEventListener('click', closeSettingsHandler);
+
+        function closeSettingsHandler() {
+            settingsModal.classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        openModalBtn.addEventListener('click', () => {
+            photoModal.classList.remove('opacity-0', 'pointer-events-none');
+        });
+
+        closePhotoModalBtn.addEventListener('click', closePhotoModalHandler);
+
+        function closePhotoModalHandler() {
+            photoModal.classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        // Close on outer click
+        settingsModal.addEventListener('click', (e) => {
+            if (e.target === settingsModal) closeSettingsHandler();
+        });
+        photoModal.addEventListener('click', (e) => {
+            if (e.target === photoModal) closePhotoModalHandler();
+        });
+        viewModal.addEventListener('click', (e) => {
+            if (e.target === viewModal) closeLightbox();
+        });
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
+
